@@ -1,6 +1,6 @@
 @baseUrl = http://localhost:3000/v1
 
-### Crear organización
+### Create organization
 # @name createOrganization
 POST {{baseUrl}}/organizations
 Content-Type: application/json
@@ -8,19 +8,19 @@ Content-Type: application/json
 {
     "name": "Nortia Retail",
     "slug": "nortia",
-    "description": "Datos ficticios de ejemplo"
+    "description": "Fictitious sample data"
 }
 
 ###
 @organizationId = {{createOrganization.response.body.data.id}}
 
-### Listar organizaciones
+### List organizations
 GET {{baseUrl}}/organizations
 
-### Detalle
+### Detail
 GET {{baseUrl}}/organizations/{{organizationId}}
 
-### Actualizar (solo los campos enviados)
+### Update (only the fields sent)
 PATCH {{baseUrl}}/organizations/{{organizationId}}
 Content-Type: application/json
 
@@ -28,26 +28,26 @@ Content-Type: application/json
     "description": "Retail, 1.200 tiendas"
 }
 
-### Slug inválido: 400 VALIDATION_ERROR con details.field = slug
+### Invalid slug: 400 VALIDATION_ERROR with details.field = slug
 POST {{baseUrl}}/organizations
 Content-Type: application/json
 
 {
-    "name": "Mal",
+    "name": "Bad",
     "slug": "Not Valid"
 }
 
-### Slug duplicado: 409 CONFLICT
+### Duplicate slug: 409 CONFLICT
 POST {{baseUrl}}/organizations
 Content-Type: application/json
 
 {
-    "name": "Otra",
+    "name": "Another",
     "slug": "nortia"
 }
 
-### Id inexistente: 404 NOT_FOUND
+### Unknown id: 404 NOT_FOUND
 GET {{baseUrl}}/organizations/00000000-0000-0000-0000-00000000dead
 
-### Borrar (cascada a projects y versions). Devuelve data: null
+### Delete (cascades to projects and versions). Returns data: null
 DELETE {{baseUrl}}/organizations/{{organizationId}}

@@ -13,7 +13,7 @@ beforeEach(() => {
 });
 
 describe('POST /v1/organizations', () => {
-    it('crea una organización y devuelve sus props en snake_case', async () => {
+    it('creates an organization and returns its props in snake_case', async () => {
         const res = await request(app)
             .post('/v1/organizations')
             .send({ name: 'Nortia Retail', slug: 'nortia' })
@@ -28,7 +28,7 @@ describe('POST /v1/organizations', () => {
         expect(res.body.data.created_at).toBe(res.body.data.updated_at);
     });
 
-    it('responde 400 con un slug inválido', async () => {
+    it('responds 400 to an invalid slug', async () => {
         const res = await request(app)
             .post('/v1/organizations')
             .send({ name: 'X', slug: 'Not Valid' })
@@ -37,7 +37,7 @@ describe('POST /v1/organizations', () => {
         expect(res.body.error.details[0].field).toBe('slug');
     });
 
-    it('responde 400 sin nombre', async () => {
+    it('responds 400 without a name', async () => {
         const res = await request(app)
             .post('/v1/organizations')
             .send({ slug: 'x' })
@@ -45,7 +45,7 @@ describe('POST /v1/organizations', () => {
         expect(res.body.error.code).toBe('VALIDATION_ERROR');
     });
 
-    it('responde 409 con un slug duplicado', async () => {
+    it('responds 409 to a duplicate slug', async () => {
         await createOrganization({ slug: 'dup' });
         const res = await request(app)
             .post('/v1/organizations')
@@ -57,7 +57,7 @@ describe('POST /v1/organizations', () => {
 });
 
 describe('GET /v1/organizations', () => {
-    it('lista las organizaciones en orden de creación', async () => {
+    it('lists organizations in creation order', async () => {
         const a = await createOrganization();
         const b = await createOrganization();
         const res = await request(app).get('/v1/organizations').expect(200);
@@ -66,7 +66,7 @@ describe('GET /v1/organizations', () => {
 });
 
 describe('GET /v1/organizations/:organizationId', () => {
-    it('devuelve la organización', async () => {
+    it('returns the organization', async () => {
         const id = await createOrganization({ name: 'Nortia Retail' });
         const res = await request(app)
             .get(`/v1/organizations/${id}`)
@@ -74,14 +74,14 @@ describe('GET /v1/organizations/:organizationId', () => {
         expect(res.body.data.name).toBe('Nortia Retail');
     });
 
-    it('responde 404 con un id inexistente', async () => {
+    it('responds 404 to an unknown id', async () => {
         const res = await request(app)
             .get(`/v1/organizations/${MISSING_ID}`)
             .expect(404);
         expect(res.body.error.code).toBe('NOT_FOUND');
     });
 
-    it('responde 404 con un id malformado', async () => {
+    it('responds 404 to a malformed id', async () => {
         const res = await request(app)
             .get('/v1/organizations/not-a-uuid')
             .expect(404);
@@ -90,7 +90,7 @@ describe('GET /v1/organizations/:organizationId', () => {
 });
 
 describe('PATCH /v1/organizations/:organizationId', () => {
-    it('actualiza solo los campos enviados y toca updated_at', async () => {
+    it('updates only the fields sent and touches updated_at', async () => {
         const id = await createOrganization({ name: 'Old', slug: 'old' });
         const res = await request(app)
             .patch(`/v1/organizations/${id}`)
@@ -104,7 +104,7 @@ describe('PATCH /v1/organizations/:organizationId', () => {
         expect(res.body.data.updated_at >= res.body.data.created_at).toBe(true);
     });
 
-    it('responde 409 al cambiar a un slug ya usado', async () => {
+    it('responds 409 when changing to a slug already in use', async () => {
         await createOrganization({ slug: 'taken' });
         const id = await createOrganization();
         const res = await request(app)
@@ -114,7 +114,7 @@ describe('PATCH /v1/organizations/:organizationId', () => {
         expect(res.body.error.code).toBe('CONFLICT');
     });
 
-    it('responde 404 con un id inexistente', async () => {
+    it('responds 404 to an unknown id', async () => {
         await request(app)
             .patch(`/v1/organizations/${MISSING_ID}`)
             .send({ name: 'x' })
@@ -123,7 +123,7 @@ describe('PATCH /v1/organizations/:organizationId', () => {
 });
 
 describe('DELETE /v1/organizations/:organizationId', () => {
-    it('borra la organización y sus proyectos en cascada', async () => {
+    it('deletes the organization and cascades to its projects', async () => {
         const id = await createOrganization();
         const projectId = await createProject(id);
         const res = await request(app)
@@ -134,7 +134,7 @@ describe('DELETE /v1/organizations/:organizationId', () => {
         await request(app).get(`/v1/projects/${projectId}`).expect(404);
     });
 
-    it('responde 404 con un id inexistente', async () => {
+    it('responds 404 to an unknown id', async () => {
         await request(app)
             .delete(`/v1/organizations/${MISSING_ID}`)
             .expect(404);

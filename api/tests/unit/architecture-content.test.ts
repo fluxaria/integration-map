@@ -6,16 +6,16 @@ import {
 import sample from '../fixtures/architecture.sample.json';
 
 describe('architectureContentSchema', () => {
-    it('acepta el JSON de ejemplo del POC tal cual', () => {
+    it('accepts the sample map as is', () => {
         expect(architectureContentSchema.safeParse(sample).success).toBe(true);
     });
 
-    it('acepta el content vacío por defecto', () => {
+    it('accepts the default empty content', () => {
         const content = emptyArchitectureContent({ company: 'X' });
         expect(architectureContentSchema.safeParse(content).success).toBe(true);
     });
 
-    it('rechaza un owner desconocido en un sistema', () => {
+    it('rejects an unknown owner on a system', () => {
         const content = emptyArchitectureContent({ company: 'X' });
         content.systems.push({
             id: 'erp',
@@ -29,7 +29,7 @@ describe('architectureContentSchema', () => {
         expect(result.error?.issues[0]?.path).toEqual(['systems', 0, 'owner']);
     });
 
-    it('rechaza una fecha que no sea YYYY-MM-DD', () => {
+    it('rejects a date that is not YYYY-MM-DD', () => {
         const content = emptyArchitectureContent({ company: 'X' });
         content.meta.date = '12/10/2026';
         expect(architectureContentSchema.safeParse(content).success).toBe(
@@ -37,7 +37,7 @@ describe('architectureContentSchema', () => {
         );
     });
 
-    it('rechaza ids que no sean kebab-case', () => {
+    it('rejects ids that are not kebab-case', () => {
         const content = emptyArchitectureContent({ company: 'X' });
         content.owners.push({ id: 'Juan García', name: 'Juan' });
         expect(architectureContentSchema.safeParse(content).success).toBe(

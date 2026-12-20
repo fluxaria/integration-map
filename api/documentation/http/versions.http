@@ -1,6 +1,6 @@
 @baseUrl = http://localhost:3000/v1
 
-### Organización contenedora
+### Parent organization
 # @name createOrganization
 POST {{baseUrl}}/organizations
 Content-Type: application/json
@@ -13,20 +13,20 @@ Content-Type: application/json
 ###
 @organizationId = {{createOrganization.response.body.data.id}}
 
-### Proyecto contenedor
+### Parent project
 # @name createProject
 POST {{baseUrl}}/organizations/{{organizationId}}/projects
 Content-Type: application/json
 
 {
-    "name": "Mapa de sistemas",
-    "slug": "mapa"
+    "name": "Systems map",
+    "slug": "systems-map"
 }
 
 ###
 @projectId = {{createProject.response.body.data.id}}
 
-### Crear versión vacía: meta.company y meta.title salen de organización y proyecto
+### Create an empty version: meta.company and meta.title come from the organization and project
 # @name createEmptyVersion
 POST {{baseUrl}}/projects/{{projectId}}/versions
 Content-Type: application/json
@@ -38,7 +38,7 @@ Content-Type: application/json
 ###
 @emptyVersionId = {{createEmptyVersion.response.body.data.id}}
 
-### Crear versión con el mapa completo del POC
+### Create a version with the full sample map
 # @name createVersion
 POST {{baseUrl}}/projects/{{projectId}}/versions
 Content-Type: application/json
@@ -48,22 +48,22 @@ Content-Type: application/json
 ###
 @versionId = {{createVersion.response.body.data.id}}
 
-### Listar versiones del proyecto (sin content, la más reciente primero)
+### List the project's versions (without content, most recent first)
 GET {{baseUrl}}/projects/{{projectId}}/versions
 
-### Detalle con content
+### Detail with content
 GET {{baseUrl}}/versions/{{versionId}}
 
-### Actualizar solo metadatos
+### Update metadata only
 PATCH {{baseUrl}}/versions/{{versionId}}
 Content-Type: application/json
 
 {
     "label": "as-is Q4",
-    "notes": "Revisado con IT Core"
+    "notes": "Reviewed with IT Core"
 }
 
-### Reemplazar el content entero (mapa mínimo válido)
+### Replace the whole content (minimal valid map)
 PATCH {{baseUrl}}/versions/{{emptyVersionId}}
 Content-Type: application/json
 
@@ -71,12 +71,12 @@ Content-Type: application/json
     "content": {
         "meta": { "company": "Nortia Retail", "date": "2026-10-12" },
         "owners": [
-            { "id": "jgarcia", "name": "Juan García", "team": "IT Core" }
+            { "id": "jsmith", "name": "John Smith", "team": "IT Core" }
         ],
         "systems": [
-            { "id": "sap", "name": "SAP S/4HANA", "domain": "ERP", "type": "onprem", "owner": "jgarcia" },
+            { "id": "sap", "name": "SAP S/4HANA", "domain": "ERP", "type": "onprem", "owner": "jsmith" },
             { "id": "sfdc", "name": "Salesforce", "domain": "CRM", "type": "saas" },
-            { "id": "mule", "name": "MuleSoft", "domain": "Integration", "type": "middleware", "owner": "jgarcia" }
+            { "id": "mule", "name": "MuleSoft", "domain": "Integration", "type": "middleware", "owner": "jsmith" }
         ],
         "integrations": [
             { "id": "sap-sfdc-customers", "from": "sap", "to": "sfdc", "via": "mule", "pattern": "api", "payload": "clientes" }
@@ -84,7 +84,7 @@ Content-Type: application/json
     }
 }
 
-### Content con referencias rotas: 400 con details por campo
+### Content with broken references: 400 with details per field
 PATCH {{baseUrl}}/versions/{{emptyVersionId}}
 Content-Type: application/json
 
@@ -101,7 +101,7 @@ Content-Type: application/json
     }
 }
 
-### Content con enum inválido y propiedad desconocida: 400
+### Content with an invalid enum and an unknown property: 400
 PATCH {{baseUrl}}/versions/{{emptyVersionId}}
 Content-Type: application/json
 
@@ -116,14 +116,14 @@ Content-Type: application/json
     }
 }
 
-### Clonar en el mismo proyecto (label "<label> (copy)")
+### Clone in the same project (label "<label> (copy)")
 # @name cloneVersion
 POST {{baseUrl}}/versions/{{versionId}}/clone
 
 ###
 @cloneId = {{cloneVersion.response.body.data.id}}
 
-### Clonar con label y proyecto destino
+### Clone with a label and a target project
 POST {{baseUrl}}/versions/{{versionId}}/clone
 Content-Type: application/json
 
@@ -132,11 +132,11 @@ Content-Type: application/json
     "id_project": "{{projectId}}"
 }
 
-### Borrar el original: la copia conserva su fila con id_cloned_from = null
+### Delete the original: the copy keeps its row with id_cloned_from = null
 DELETE {{baseUrl}}/versions/{{versionId}}
 
-### Comprobar la copia
+### Check the copy
 GET {{baseUrl}}/versions/{{cloneId}}
 
-### Id inexistente: 404 NOT_FOUND
+### Unknown id: 404 NOT_FOUND
 GET {{baseUrl}}/versions/00000000-0000-0000-0000-00000000dead

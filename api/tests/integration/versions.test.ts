@@ -15,11 +15,11 @@ let projectId: string;
 beforeEach(async () => {
     truncateAll();
     const organizationId = await createOrganization({ name: 'Nortia Retail' });
-    projectId = await createProject(organizationId, { name: 'Mapa People' });
+    projectId = await createProject(organizationId, { name: 'People map' });
 });
 
 describe('POST /v1/projects/:projectId/versions', () => {
-    it('crea una versión vacía con meta tomada de organización y proyecto', async () => {
+    it('creates an empty version with meta taken from the organization and project', async () => {
         const res = await request(app)
             .post(`/v1/projects/${projectId}/versions`)
             .send({ label: '0.1' })
@@ -31,7 +31,7 @@ describe('POST /v1/projects/:projectId/versions', () => {
             notes: null,
         });
         expect(res.body.data.content).toMatchObject({
-            meta: { company: 'Nortia Retail', title: 'Mapa People' },
+            meta: { company: 'Nortia Retail', title: 'People map' },
             owners: [],
             systems: [],
             integrations: [],
@@ -39,7 +39,7 @@ describe('POST /v1/projects/:projectId/versions', () => {
         expect(res.body.data.content.meta.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     });
 
-    it('crea una versión con el JSON completo del POC', async () => {
+    it('creates a version with the full sample map', async () => {
         const res = await request(app)
             .post(`/v1/projects/${projectId}/versions`)
             .send({ label: 'as-is', content: sampleContent })
@@ -47,7 +47,7 @@ describe('POST /v1/projects/:projectId/versions', () => {
         expect(res.body.data.content).toEqual(sampleContent);
     });
 
-    it('responde 400 si el content tiene una propiedad desconocida', async () => {
+    it('responds 400 if the content has an unknown property', async () => {
         const res = await request(app)
             .post(`/v1/projects/${projectId}/versions`)
             .send({
@@ -59,7 +59,7 @@ describe('POST /v1/projects/:projectId/versions', () => {
         expect(res.body.error.details[0].field).toBe('content');
     });
 
-    it('responde 400 con un enum inválido y señala el campo', async () => {
+    it('responds 400 to an invalid enum and points at the field', async () => {
         const content = structuredClone(sampleContent);
         content.systems[0]!.type = 'mainframe' as never;
         const res = await request(app)
@@ -69,7 +69,7 @@ describe('POST /v1/projects/:projectId/versions', () => {
         expect(res.body.error.details[0].field).toBe('content.systems.0.type');
     });
 
-    it('responde 400 si una integración apunta a un sistema inexistente', async () => {
+    it('responds 400 if an integration points at an unknown system', async () => {
         const content = structuredClone(sampleContent);
         content.integrations[0]!.to = 'ghost';
         const res = await request(app)
@@ -82,7 +82,7 @@ describe('POST /v1/projects/:projectId/versions', () => {
         });
     });
 
-    it('responde 400 con ids de sistema duplicados', async () => {
+    it('responds 400 to duplicate system ids', async () => {
         const content = structuredClone(sampleContent);
         content.systems[1]!.id = content.systems[0]!.id;
         const res = await request(app)
@@ -92,7 +92,7 @@ describe('POST /v1/projects/:projectId/versions', () => {
         expect(res.body.error.details[0].field).toBe('content.systems.1.id');
     });
 
-    it('responde 404 si el proyecto no existe', async () => {
+    it('responds 404 if the project does not exist', async () => {
         await request(app)
             .post(`/v1/projects/${MISSING_ID}/versions`)
             .send({ label: 'x' })
@@ -101,7 +101,7 @@ describe('POST /v1/projects/:projectId/versions', () => {
 });
 
 describe('GET /v1/projects/:projectId/versions', () => {
-    it('lista las versiones sin content, la más reciente primero', async () => {
+    it('lists versions without content, most recent first', async () => {
         const first = await createVersion(projectId);
         await new Promise((r) => setTimeout(r, 2));
         const second = await createVersion(projectId);
@@ -115,7 +115,7 @@ describe('GET /v1/projects/:projectId/versions', () => {
         expect(res.body.data[0]).not.toHaveProperty('content');
     });
 
-    it('responde 404 si el proyecto no existe', async () => {
+    it('responds 404 if the project does not exist', async () => {
         await request(app)
             .get(`/v1/projects/${MISSING_ID}/versions`)
             .expect(404);
@@ -123,7 +123,7 @@ describe('GET /v1/projects/:projectId/versions', () => {
 });
 
 describe('GET /v1/versions/:versionId', () => {
-    it('devuelve la versión con su content', async () => {
+    it('returns the version with its content', async () => {
         const id = await createVersion(projectId, { content: sampleContent });
         const res = await request(app).get(`/v1/versions/${id}`).expect(200);
         expect(res.body.data.content.systems).toHaveLength(
@@ -131,13 +131,13 @@ describe('GET /v1/versions/:versionId', () => {
         );
     });
 
-    it('responde 404 con un id inexistente', async () => {
+    it('responds 404 to an unknown id', async () => {
         await request(app).get(`/v1/versions/${MISSING_ID}`).expect(404);
     });
 });
 
 describe('PATCH /v1/versions/:versionId', () => {
-    it('actualiza label y notes sin tocar el content', async () => {
+    it('updates label and notes without touching the content', async () => {
         const id = await createVersion(projectId, { content: sampleContent });
         const res = await request(app)
             .patch(`/v1/versions/${id}`)
@@ -147,7 +147,7 @@ describe('PATCH /v1/versions/:versionId', () => {
         expect(res.body.data.content).toEqual(sampleContent);
     });
 
-    it('reemplaza el content entero', async () => {
+    it('replaces the whole content', async () => {
         const id = await createVersion(projectId, { content: sampleContent });
         const content = structuredClone(sampleContent);
         content.integrations = [];
@@ -161,7 +161,7 @@ describe('PATCH /v1/versions/:versionId', () => {
         );
     });
 
-    it('responde 400 con un content inválido y no modifica el guardado', async () => {
+    it('responds 400 to invalid content and leaves the stored one unchanged', async () => {
         const id = await createVersion(projectId, { content: sampleContent });
         await request(app)
             .patch(`/v1/versions/${id}`)
@@ -171,7 +171,7 @@ describe('PATCH /v1/versions/:versionId', () => {
         expect(res.body.data.content).toEqual(sampleContent);
     });
 
-    it('responde 404 con un id inexistente', async () => {
+    it('responds 404 to an unknown id', async () => {
         await request(app)
             .patch(`/v1/versions/${MISSING_ID}`)
             .send({ label: 'x' })
@@ -180,13 +180,13 @@ describe('PATCH /v1/versions/:versionId', () => {
 });
 
 describe('DELETE /v1/versions/:versionId', () => {
-    it('borra la versión', async () => {
+    it('deletes the version', async () => {
         const id = await createVersion(projectId);
         await request(app).delete(`/v1/versions/${id}`).expect(200);
         await request(app).get(`/v1/versions/${id}`).expect(404);
     });
 
-    it('borrar el original deja id_cloned_from a null en la copia', async () => {
+    it('deleting the original sets id_cloned_from to null on the copy', async () => {
         const id = await createVersion(projectId);
         const clone = await request(app)
             .post(`/v1/versions/${id}/clone`)
@@ -198,13 +198,13 @@ describe('DELETE /v1/versions/:versionId', () => {
         expect(res.body.data.id_cloned_from).toBeNull();
     });
 
-    it('responde 404 con un id inexistente', async () => {
+    it('responds 404 to an unknown id', async () => {
         await request(app).delete(`/v1/versions/${MISSING_ID}`).expect(404);
     });
 });
 
 describe('POST /v1/versions/:versionId/clone', () => {
-    it('clona en el mismo proyecto con label "(copy)" y el mismo content', async () => {
+    it('clones into the same project with label "(copy)" and the same content', async () => {
         const id = await createVersion(projectId, {
             label: 'as-is',
             notes: 'n',
@@ -223,7 +223,7 @@ describe('POST /v1/versions/:versionId/clone', () => {
         expect(res.body.data.content).toEqual(sampleContent);
     });
 
-    it('acepta label y proyecto destino', async () => {
+    it('accepts a label and a target project', async () => {
         const id = await createVersion(projectId);
         const organizationId = await createOrganization();
         const otherProject = await createProject(organizationId);
@@ -237,7 +237,7 @@ describe('POST /v1/versions/:versionId/clone', () => {
         });
     });
 
-    it('responde 404 si el proyecto destino no existe', async () => {
+    it('responds 404 if the target project does not exist', async () => {
         const id = await createVersion(projectId);
         await request(app)
             .post(`/v1/versions/${id}/clone`)
@@ -245,7 +245,7 @@ describe('POST /v1/versions/:versionId/clone', () => {
             .expect(404);
     });
 
-    it('responde 404 con un id inexistente', async () => {
+    it('responds 404 to an unknown id', async () => {
         await request(app).post(`/v1/versions/${MISSING_ID}/clone`).expect(404);
     });
 });

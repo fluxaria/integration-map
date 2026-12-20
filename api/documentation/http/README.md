@@ -1,14 +1,14 @@
-# Peticiones manuales (REST Client)
+# Manual requests (REST Client)
 
-Ficheros `.http` para la extensión REST Client de VS Code (`humao.rest-client`). Arranca la API con `bun run dev` y pulsa "Send Request" sobre cada petición.
+`.http` files for the VS Code REST Client extension (`humao.rest-client`). Start the API with `bun run dev` and click "Send Request" on each request.
 
-| Fichero | Qué cubre |
+| File | What it covers |
 |---|---|
-| `health.http` | health y diagnostics |
-| `organizations.http` | CRUD de organizaciones y casos de error |
-| `projects.http` | CRUD de proyectos dentro de una organización |
-| `versions.http` | CRUD de versiones, content completo, validación y clone |
+| `health.http` | health and diagnostics |
+| `organizations.http` | Organization CRUD and error cases |
+| `projects.http` | Project CRUD inside an organization |
+| `versions.http` | Version CRUD, full content, validation and clone |
 
-Cada fichero es autosuficiente: empieza creando lo que necesita y encadena los ids con variables de respuesta (`{{createOrganization.response.body.data.id}}`), así que hay que lanzar las peticiones en orden la primera vez. `@baseUrl` está al principio de cada fichero por si cambias el puerto.
+Each file stands alone: it starts by creating what it needs and chains ids through response variables (`{{createOrganization.response.body.data.id}}`), so run the requests in order the first time. `@baseUrl` sits at the top of each file in case you change the port.
 
-`bodies/version-sample.json` es el mapa de ejemplo del POC (Nortia Retail) listo como body de creación de versión.
+`bodies/version-sample.json` is a sample map (Nortia Retail, fictitious) ready to use as the body to create a version.

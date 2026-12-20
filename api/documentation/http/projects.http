@@ -1,6 +1,6 @@
 @baseUrl = http://localhost:3000/v1
 
-### Organización contenedora
+### Parent organization
 # @name createOrganization
 POST {{baseUrl}}/organizations
 Content-Type: application/json
@@ -13,44 +13,44 @@ Content-Type: application/json
 ###
 @organizationId = {{createOrganization.response.body.data.id}}
 
-### Crear proyecto dentro de la organización
+### Create a project inside the organization
 # @name createProject
 POST {{baseUrl}}/organizations/{{organizationId}}/projects
 Content-Type: application/json
 
 {
-    "name": "Dominio People",
+    "name": "People domain",
     "slug": "people",
-    "description": "Mapa de integraciones de RRHH"
+    "description": "HR integration map"
 }
 
 ###
 @projectId = {{createProject.response.body.data.id}}
 
-### Listar proyectos de la organización
+### List the organization's projects
 GET {{baseUrl}}/organizations/{{organizationId}}/projects
 
-### Detalle
+### Detail
 GET {{baseUrl}}/projects/{{projectId}}
 
-### Actualizar
+### Update
 PATCH {{baseUrl}}/projects/{{projectId}}
 Content-Type: application/json
 
 {
-    "name": "Dominio People (as-is)"
+    "name": "People domain (as-is)"
 }
 
-### Slug repetido en la misma organización: 409 CONFLICT
+### Slug repeated in the same organization: 409 CONFLICT
 POST {{baseUrl}}/organizations/{{organizationId}}/projects
 Content-Type: application/json
 
 {
-    "name": "Otro",
+    "name": "Another",
     "slug": "people"
 }
 
-### Organización inexistente: 404 NOT_FOUND
+### Unknown organization: 404 NOT_FOUND
 POST {{baseUrl}}/organizations/00000000-0000-0000-0000-00000000dead/projects
 Content-Type: application/json
 
@@ -59,5 +59,5 @@ Content-Type: application/json
     "slug": "x"
 }
 
-### Borrar (cascada a versions)
+### Delete (cascades to versions)
 DELETE {{baseUrl}}/projects/{{projectId}}

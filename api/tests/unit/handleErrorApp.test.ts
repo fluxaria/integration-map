@@ -4,13 +4,13 @@ import { AppError, handleErrorApp } from '@/shared/helpers/handleErrorApp';
 import { handleDbError } from '@/shared/helpers/db';
 
 describe('handleErrorApp', () => {
-    it('mapea AppError a su código', () => {
+    it('maps AppError to its code', () => {
         const envelope = handleErrorApp(new AppError('NOT_FOUND', 'Nope'));
         expect(envelope.error.code).toBe('NOT_FOUND');
         expect(envelope.error.message).toBe('Nope');
     });
 
-    it('mapea ZodError a VALIDATION_ERROR con details por campo', () => {
+    it('maps ZodError to VALIDATION_ERROR with details per field', () => {
         const result = z.object({ a: z.object({ b: z.string() }) }).safeParse({
             a: { b: 1 },
         });
@@ -19,7 +19,7 @@ describe('handleErrorApp', () => {
         expect(envelope.error.details?.[0]?.field).toBe('a.b');
     });
 
-    it('oculta el mensaje de errores desconocidos', () => {
+    it('hides the message of unknown errors', () => {
         const envelope = handleErrorApp(new Error('secret'));
         expect(envelope.error.code).toBe('INTERNAL_ERROR');
         expect(envelope.error.message).not.toContain('secret');
@@ -27,7 +27,7 @@ describe('handleErrorApp', () => {
 });
 
 describe('handleDbError', () => {
-    it('traduce UNIQUE a CONFLICT con las columnas', () => {
+    it('translates UNIQUE to CONFLICT with the columns', () => {
         const err = Object.assign(
             new Error('UNIQUE constraint failed: organizations.slug'),
             { code: 'SQLITE_CONSTRAINT_UNIQUE' },
@@ -41,7 +41,7 @@ describe('handleDbError', () => {
         }
     });
 
-    it('traduce FOREIGNKEY a NOT_FOUND', () => {
+    it('translates FOREIGNKEY to NOT_FOUND', () => {
         const err = Object.assign(new Error('FOREIGN KEY constraint failed'), {
             code: 'SQLITE_CONSTRAINT_FOREIGNKEY',
         });
@@ -52,7 +52,7 @@ describe('handleDbError', () => {
         }
     });
 
-    it('relanza errores que no son de SQLite', () => {
+    it('rethrows errors that do not come from SQLite', () => {
         expect(() => handleDbError(new Error('other'))).toThrow('other');
     });
 });

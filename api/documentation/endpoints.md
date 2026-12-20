@@ -1,60 +1,60 @@
 # Endpoints
 
-Prefijo global `/v1/`. Envelope de éxito `{ "status": true, "data": ... }`, siempre 200.
-Envelope de error `{ "status": false, "error": { "code", "message", "details?" } }`.
+Global prefix `/v1/`. Success envelope `{ "status": true, "data": ... }`, always 200.
+Error envelope `{ "status": false, "error": { "code", "message", "details?" } }`.
 
-| Código | HTTP |
+| Code | HTTP |
 |---|---|
 | `VALIDATION_ERROR` | 400 |
 | `NOT_FOUND` | 404 |
 | `CONFLICT` | 409 |
 | `INTERNAL_ERROR` | 500 |
 
-✅ = implementado.
+✅ = implemented.
 
 ## Health
 
-| Verbo | Ruta | Params / Body | Comentario |
+| Method | Route | Params / Body | Notes |
 |---|---|---|---|
-| GET | `/health` | | ✅ Sin envelope, sin I/O. `{ status: 'ok' }` |
-| GET | `/diagnostics` | | ✅ Versión de la API y si el schema está instalado |
+| GET | `/health` | | ✅ No envelope, no I/O. `{ status: 'ok' }` |
+| GET | `/diagnostics` | | ✅ API version and whether the schema is installed |
 
 ## Organizations
 
-| Verbo | Ruta | Params / Body | Comentario |
+| Method | Route | Params / Body | Notes |
 |---|---|---|---|
-| GET | `/organizations` | | ✅ Lista completa |
-| POST | `/organizations` | `{ name, slug, description? }` | ✅ Slug único |
+| GET | `/organizations` | | ✅ Full list |
+| POST | `/organizations` | `{ name, slug, description? }` | ✅ Unique slug |
 | GET | `/organizations/:organizationId` | | ✅ |
 | PATCH | `/organizations/:organizationId` | `{ name?, slug?, description? }` | ✅ |
-| DELETE | `/organizations/:organizationId` | | ✅ Cascada a projects y versions. `data: null` |
+| DELETE | `/organizations/:organizationId` | | ✅ Cascades to projects and versions. `data: null` |
 
 ## Projects
 
-| Verbo | Ruta | Params / Body | Comentario |
+| Method | Route | Params / Body | Notes |
 |---|---|---|---|
-| GET | `/organizations/:organizationId/projects` | | ✅ 404 si la organización no existe |
-| POST | `/organizations/:organizationId/projects` | `{ name, slug, description? }` | ✅ Slug único dentro de la organización |
+| GET | `/organizations/:organizationId/projects` | | ✅ 404 if the organization does not exist |
+| POST | `/organizations/:organizationId/projects` | `{ name, slug, description? }` | ✅ Slug unique within the organization |
 | GET | `/projects/:projectId` | | ✅ |
 | PATCH | `/projects/:projectId` | `{ name?, slug?, description? }` | ✅ |
-| DELETE | `/projects/:projectId` | | ✅ Cascada a versions. `data: null` |
+| DELETE | `/projects/:projectId` | | ✅ Cascades to versions. `data: null` |
 
 ## Versions
 
-| Verbo | Ruta | Params / Body | Comentario |
+| Method | Route | Params / Body | Notes |
 |---|---|---|---|
-| GET | `/projects/:projectId/versions` | | ✅ Sin `content`, más reciente primero |
-| POST | `/projects/:projectId/versions` | `{ label, notes?, content? }` | ✅ Sin `content` arranca con un JSON mínimo válido |
-| GET | `/versions/:versionId` | | ✅ Con `content` completo |
-| PATCH | `/versions/:versionId` | `{ label?, notes?, content? }` | ✅ `content` reemplaza el JSON entero y se valida contra `schema.json` |
-| DELETE | `/versions/:versionId` | | ✅ `data: null`. Las copias conservan su fila con `id_cloned_from: null` |
-| POST | `/versions/:versionId/clone` | `{ label?, id_project? }` | ✅ Mismo proyecto por defecto. Guarda `id_cloned_from` |
+| GET | `/projects/:projectId/versions` | | ✅ Without `content`, most recent first |
+| POST | `/projects/:projectId/versions` | `{ label, notes?, content? }` | ✅ Without `content` it starts with a minimal valid JSON |
+| GET | `/versions/:versionId` | | ✅ With the full `content` |
+| PATCH | `/versions/:versionId` | `{ label?, notes?, content? }` | ✅ `content` replaces the whole JSON and is validated as described below |
+| DELETE | `/versions/:versionId` | | ✅ `data: null`. Copies keep their row with `id_cloned_from: null` |
+| POST | `/versions/:versionId/clone` | `{ label?, id_project? }` | ✅ Same project by default. Stores `id_cloned_from` |
 
-## Validación de `content`
+## `content` validation
 
-El `content` de una versión es el mapa completo (`meta`, `owners`, `systems`, `integrations`). Se valida en `src/modules/versions/domain/architecture-content.ts`, que es la fuente de verdad: `bun run schema` genera a partir de él el JSON Schema publicado en `schema/architecture.schema.json`. A eso se suman dos reglas que JSON Schema no puede expresar:
+A version's `content` is the whole map (`meta`, `owners`, `systems`, `integrations`). It is validated in `src/modules/versions/domain/architecture-content.ts`, the single source of truth: `bun run schema` generates from it the JSON Schema published in `schema/architecture.schema.json`. On top of that come two rules JSON Schema cannot express:
 
-- Ids únicos dentro de cada bloque.
-- `systems[].owner`, `integrations[].owner` apuntan a un owner existente; `integrations[].from`, `to`, `via` apuntan a un sistema existente.
+- Ids unique within each block.
+- `systems[].owner` and `integrations[].owner` point to an existing owner; `integrations[].from`, `to` and `via` point to an existing system.
 
-Los `details` de un `VALIDATION_ERROR` llevan el path completo (`content.integrations.3.to`) para que el frontend pueda marcar la fila exacta. Los valores por defecto (`external`, `status`, `direction`) no se aplican: se guarda lo que envía el cliente.
+The `details` of a `VALIDATION_ERROR` carry the full path (`content.integrations.3.to`) so the frontend can highlight the exact row. Defaults (`external`, `status`, `direction`) are not applied: what the client sends is what gets stored.
