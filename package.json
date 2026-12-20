@@ -1,6 +1,26 @@
 {
-  "name": "architecture",
+  "name": "integration-map",
+  "version": "0.1.0",
   "private": true,
+  "description": "Document and explore an organization's systems and the integrations between them: who owns what, what talks to what, and through which middleware.",
+  "keywords": [
+    "architecture",
+    "integration-map",
+    "enterprise-architecture",
+    "integrations",
+    "middleware",
+    "systems-inventory",
+    "assessment"
+  ],
+  "homepage": "https://fluxaria.com/",
+  "author": {
+    "name": "Luis Peris",
+    "url": "https://fluxaria.com/"
+  },
+  "license": "MIT",
+  "engines": {
+    "bun": ">=1.3"
+  },
   "scripts": {
     "install:all": "cd api && bun install && cd ../frontend && bun install",
     "dev": "trap 'kill 0' INT TERM; (cd api && bun run dev) & (cd frontend && bun run dev) & wait",

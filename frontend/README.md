@@ -1,4 +1,4 @@
-# architecture-frontend
+# integration-map-frontend
 
 Panel for the architecture API: organizations → projects → versions, and an editor for each version's map (meta, owners, systems, integrations) with related dropdowns, inline validation and a JSON import/export tab.
 

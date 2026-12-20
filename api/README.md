@@ -1,4 +1,4 @@
-# architecture-api
+# integration-map-api
 
 API for the architecture and integrations map. Bun + Express 5 + bun:sqlite, light hexagonal architecture per module.
 

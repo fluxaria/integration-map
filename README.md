@@ -1,4 +1,4 @@
-# Architecture
+# Integration Map
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Bun](https://img.shields.io/badge/Bun-1.3-f9f1e1?logo=bun&logoColor=black)](https://bun.sh)
@@ -87,7 +87,7 @@ It is two applications sharing one data model:
 Requires [Bun](https://bun.sh) 1.3 or later.
 
 ```bash
-git clone <this-repo> architecture && cd architecture
+git clone <this-repo> integration-map && cd integration-map
 
 bun run install:all                                # dependencies of api/ and frontend/
 cp api/.env.example api/.env

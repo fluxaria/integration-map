@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "architecture-api",
+      "name": "integration-map-api",
       "dependencies": {
         "cors": "^2.8.5",
         "envalid": "^8.0.0",
