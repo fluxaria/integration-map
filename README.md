@@ -8,6 +8,10 @@
 **Document and explore the systems of an organization and the integrations between them: who owns
 what, what talks to what, and through which middleware.**
 
+![Map view of a sample organization: 46 systems and 117 integrations around five middleware platforms](.github/assets/map-view.png)
+
+<p align="center"><sub>The sample map in <a href="examples/nortia-retail.json"><code>examples/nortia-retail.json</code></a>: 46 systems, 117 integrations, five middleware platforms.</sub></p>
+
 <!-- TABLE OF CONTENTS -->
 <h2 id="table-of-contents"> :book: Table of Contents</h2>
 
@@ -65,6 +69,9 @@ It is two applications sharing one data model:
   initiative ("ERP migration"); each one holds as many versions of its map as needed.
 - **Block editor.** Meta, owners, systems and integrations, with dropdowns that only offer what
   exists and inline validation that points at the exact row.
+
+  ![Integrations editor: one row per integration, with from, to, middleware, pattern, frequency and owner](.github/assets/integration-editor.png)
+
 - **Interactive map**, drawn with Cytoscape:
 
   | View | What it shows |
@@ -112,8 +119,9 @@ the file and start again.
 
 1. Create an **organization**, and a **project** inside it.
 2. Create a **version**. It starts with an empty map.
-3. Fill it in from the editor tabs, or paste a JSON into the **JSON** tab (the example in
-   [Data Model](#data-model) works).
+3. Fill it in from the editor tabs, or paste a JSON into the **JSON** tab. To try it with a full
+   map, use [`examples/nortia-retail.json`](examples/nortia-retail.json) (117 integrations); the
+   example in [Data Model](#data-model) is a small one.
 4. Open the **Map** tab to see the graph.
 5. To work on a new scenario, **clone** the version and edit the copy.
 
@@ -281,6 +289,7 @@ frontend/
   src/app/                   routes only
   src/features/<feature>/    organizations, projects, versions (editor and map)
   src/shared/                shell, theme, API client, every visible string
+examples/                    sample maps to load and try the app with
 schema/                      JSON Schema of the map, generated from the API
 skills/architecture-map/     Claude skill: from documents to a map
 package.json                 scripts that drive both applications
