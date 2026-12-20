@@ -1,0 +1,5 @@
+.DS_Store
+node_modules/
+
+# Datos reales de cliente: no versionar
+poc/

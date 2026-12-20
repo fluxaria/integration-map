@@ -1,0 +1,16 @@
+@baseUrl = http://localhost:3000/v1
+
+### Health: sin envelope, sin I/O
+GET {{baseUrl}}/health
+
+### Diagnostics: versión y estado del schema
+GET {{baseUrl}}/diagnostics
+
+### Ruta inexistente: 404 NOT_FOUND con envelope
+GET {{baseUrl}}/nope
+
+### Body malformado: 400 VALIDATION_ERROR
+POST {{baseUrl}}/nope
+Content-Type: application/json
+
+{"broken":

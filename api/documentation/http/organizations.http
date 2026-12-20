@@ -1,0 +1,53 @@
+@baseUrl = http://localhost:3000/v1
+
+### Crear organización
+# @name createOrganization
+POST {{baseUrl}}/organizations
+Content-Type: application/json
+
+{
+    "name": "Nortia Retail",
+    "slug": "nortia",
+    "description": "Datos ficticios de ejemplo"
+}
+
+###
+@organizationId = {{createOrganization.response.body.data.id}}
+
+### Listar organizaciones
+GET {{baseUrl}}/organizations
+
+### Detalle
+GET {{baseUrl}}/organizations/{{organizationId}}
+
+### Actualizar (solo los campos enviados)
+PATCH {{baseUrl}}/organizations/{{organizationId}}
+Content-Type: application/json
+
+{
+    "description": "Retail, 1.200 tiendas"
+}
+
+### Slug inválido: 400 VALIDATION_ERROR con details.field = slug
+POST {{baseUrl}}/organizations
+Content-Type: application/json
+
+{
+    "name": "Mal",
+    "slug": "Not Valid"
+}
+
+### Slug duplicado: 409 CONFLICT
+POST {{baseUrl}}/organizations
+Content-Type: application/json
+
+{
+    "name": "Otra",
+    "slug": "nortia"
+}
+
+### Id inexistente: 404 NOT_FOUND
+GET {{baseUrl}}/organizations/00000000-0000-0000-0000-00000000dead
+
+### Borrar (cascada a projects y versions). Devuelve data: null
+DELETE {{baseUrl}}/organizations/{{organizationId}}

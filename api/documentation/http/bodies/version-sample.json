@@ -1,0 +1,513 @@
+{
+  "label": "as-is",
+  "notes": "Importado desde el POC",
+  "content": {
+    "$schema": "./schema.json",
+    "meta": {
+      "company": "Nortia Retail",
+      "title": "Mapa de sistemas e integraciones",
+      "assessedBy": "Luis Peris",
+      "date": "2026-10-12",
+      "version": "0.1",
+      "notes": "Datos ficticios de ejemplo para probar el visor."
+    },
+    "owners": [
+      {
+        "id": "jgarcia",
+        "name": "Juan García",
+        "team": "IT Core",
+        "role": "Arquitecto de soluciones"
+      },
+      {
+        "id": "mlopez",
+        "name": "María López",
+        "team": "Ventas Digitales",
+        "role": "Product Owner CRM"
+      },
+      {
+        "id": "arodriguez",
+        "name": "Ana Rodríguez",
+        "team": "People Tech",
+        "role": "Responsable HRIS"
+      },
+      {
+        "id": "pdiaz",
+        "name": "Pedro Díaz",
+        "team": "Data & Analytics",
+        "role": "Head of Data"
+      },
+      {
+        "id": "cmartin",
+        "name": "Carla Martín",
+        "team": "eCommerce",
+        "role": "Lead Engineer"
+      },
+      {
+        "id": "rsoto",
+        "name": "Raúl Soto",
+        "team": "IT Operations",
+        "role": "Service Manager"
+      },
+      {
+        "id": "acme",
+        "name": "Acme Integrations",
+        "team": "Externo",
+        "role": "Consultora MuleSoft",
+        "external": true
+      }
+    ],
+    "systems": [
+      {
+        "id": "mule",
+        "name": "MuleSoft Anypoint",
+        "vendor": "Salesforce",
+        "domain": "Integration",
+        "type": "middleware",
+        "owner": "jgarcia",
+        "criticality": "high",
+        "hosting": "CloudHub EU",
+        "tags": [
+          "ipaas"
+        ],
+        "notes": "Runtime 4.6. 11 APIs publicadas en Exchange."
+      },
+      {
+        "id": "iics",
+        "name": "Informatica Cloud (IICS)",
+        "vendor": "Informatica",
+        "domain": "Integration",
+        "type": "middleware",
+        "owner": "pdiaz",
+        "criticality": "medium",
+        "hosting": "Informatica Cloud EU",
+        "tags": [
+          "ipaas",
+          "data-integration"
+        ],
+        "issues": [
+          "Dos plataformas de integración (Mule e Informatica) con criterio de uso no documentado"
+        ],
+        "notes": "Usado por Data & Analytics para cargas batch a Snowflake. Licencia renovada en 2026."
+      },
+      {
+        "id": "sap",
+        "name": "SAP S/4HANA",
+        "vendor": "SAP",
+        "domain": "ERP",
+        "type": "onprem",
+        "owner": "jgarcia",
+        "criticality": "high",
+        "users": 450,
+        "hosting": "CPD Madrid",
+        "tags": [
+          "core",
+          "finance"
+        ],
+        "notes": "Migrado de ECC en 2024."
+      },
+      {
+        "id": "wms",
+        "name": "WMS Legacy",
+        "vendor": "Desarrollo propio (AS/400)",
+        "domain": "Logistics",
+        "type": "onprem",
+        "owner": "jgarcia",
+        "criticality": "high",
+        "status": "legacy",
+        "hosting": "CPD Madrid",
+        "issues": [
+          "Sin equipo de desarrollo desde 2023",
+          "Solo intercambia ficheros planos"
+        ]
+      },
+      {
+        "id": "sfdc",
+        "name": "Salesforce Sales Cloud",
+        "vendor": "Salesforce",
+        "domain": "CRM",
+        "type": "saas",
+        "owner": "mlopez",
+        "criticality": "high",
+        "users": 220
+      },
+      {
+        "id": "hubspot",
+        "name": "HubSpot Marketing",
+        "vendor": "HubSpot",
+        "domain": "Marketing",
+        "type": "saas",
+        "owner": "cmartin",
+        "criticality": "medium"
+      },
+      {
+        "id": "shopify",
+        "name": "Shopify Plus",
+        "vendor": "Shopify",
+        "domain": "eCommerce",
+        "type": "saas",
+        "owner": "cmartin",
+        "criticality": "high",
+        "tags": [
+          "b2c"
+        ]
+      },
+      {
+        "id": "workday",
+        "name": "Workday HCM",
+        "vendor": "Workday",
+        "domain": "HR",
+        "type": "saas",
+        "owner": "arodriguez",
+        "criticality": "medium",
+        "users": 1800
+      },
+      {
+        "id": "entra",
+        "name": "Microsoft Entra ID",
+        "vendor": "Microsoft",
+        "domain": "Identity",
+        "type": "saas",
+        "owner": "rsoto",
+        "criticality": "high"
+      },
+      {
+        "id": "snow",
+        "name": "ServiceNow",
+        "vendor": "ServiceNow",
+        "domain": "ITSM",
+        "type": "saas",
+        "owner": "rsoto",
+        "criticality": "low"
+      },
+      {
+        "id": "snowflake",
+        "name": "Snowflake",
+        "vendor": "Snowflake",
+        "domain": "Data",
+        "type": "saas",
+        "owner": "pdiaz",
+        "criticality": "medium",
+        "hosting": "AWS eu-west-1"
+      },
+      {
+        "id": "powerbi",
+        "name": "Power BI",
+        "vendor": "Microsoft",
+        "domain": "Data",
+        "type": "saas",
+        "owner": "pdiaz",
+        "criticality": "low"
+      },
+      {
+        "id": "carrier",
+        "name": "Transportista (SEUR API)",
+        "vendor": "SEUR",
+        "domain": "Logistics",
+        "type": "external",
+        "owner": "cmartin",
+        "criticality": "medium"
+      }
+    ],
+    "integrations": [
+      {
+        "id": "sap-sfdc-accounts",
+        "name": "Clientes y cuentas",
+        "from": "sap",
+        "to": "sfdc",
+        "via": "mule",
+        "direction": "bidirectional",
+        "pattern": "api",
+        "technology": "REST (System API SAP + Process API)",
+        "frequency": "realtime",
+        "payload": "Clientes, cuentas, condiciones de pago",
+        "owner": "acme",
+        "criticality": "high",
+        "monitored": true,
+        "documented": true
+      },
+      {
+        "id": "sfdc-sap-orders",
+        "name": "Pedidos B2B",
+        "from": "sfdc",
+        "to": "sap",
+        "via": "mule",
+        "pattern": "event",
+        "technology": "Platform Events -> Anypoint MQ -> BAPI",
+        "frequency": "realtime",
+        "payload": "Pedidos de venta B2B",
+        "volume": "~300 pedidos/día",
+        "owner": "acme",
+        "criticality": "high",
+        "monitored": true,
+        "documented": true
+      },
+      {
+        "id": "shopify-sap-orders",
+        "name": "Pedidos web",
+        "from": "shopify",
+        "to": "sap",
+        "pattern": "api",
+        "technology": "Script Node.js en VM, REST Shopify -> OData SAP",
+        "frequency": "hourly",
+        "payload": "Pedidos B2C y devoluciones",
+        "volume": "~2.500 pedidos/día",
+        "owner": "cmartin",
+        "criticality": "high",
+        "monitored": false,
+        "documented": false,
+        "issues": [
+          "Desarrollo custom fuera del middleware",
+          "Sin monitorización ni alertas",
+          "Corre en una VM sin HA"
+        ]
+      },
+      {
+        "id": "shopify-sap-orders-v2",
+        "name": "Pedidos web (migración a Mule)",
+        "from": "shopify",
+        "to": "sap",
+        "via": "mule",
+        "pattern": "event",
+        "technology": "Webhooks Shopify -> Anypoint MQ",
+        "frequency": "realtime",
+        "payload": "Pedidos B2C y devoluciones",
+        "owner": "jgarcia",
+        "criticality": "high",
+        "status": "planned",
+        "notes": "Previsto Q1 2027. Sustituye a shopify-sap-orders."
+      },
+      {
+        "id": "sap-wms-deliveries",
+        "name": "Entregas a almacén",
+        "from": "sap",
+        "to": "wms",
+        "pattern": "file",
+        "technology": "IDoc -> fichero plano por SFTP",
+        "frequency": "daily",
+        "payload": "Órdenes de entrega y picking",
+        "owner": "jgarcia",
+        "criticality": "high",
+        "status": "legacy",
+        "monitored": false,
+        "documented": true,
+        "issues": [
+          "Ventana nocturna de 4h; si falla, se reprocesa a mano"
+        ]
+      },
+      {
+        "id": "wms-sap-stock",
+        "name": "Stock de almacén",
+        "from": "wms",
+        "to": "sap",
+        "pattern": "file",
+        "technology": "Fichero plano por SFTP",
+        "frequency": "daily",
+        "payload": "Existencias y movimientos",
+        "owner": "jgarcia",
+        "criticality": "high",
+        "status": "legacy",
+        "monitored": false,
+        "documented": true
+      },
+      {
+        "id": "wms-shopify-stock",
+        "name": "Stock a web",
+        "from": "wms",
+        "to": "shopify",
+        "via": "mule",
+        "pattern": "file",
+        "technology": "Mule lee SFTP y publica REST Shopify",
+        "frequency": "hourly",
+        "payload": "Disponibilidad por SKU",
+        "owner": "acme",
+        "criticality": "high",
+        "monitored": true,
+        "documented": true,
+        "issues": [
+          "Latencia de hasta 1h provoca sobreventa en campañas"
+        ]
+      },
+      {
+        "id": "sap-shopify-catalog",
+        "name": "Catálogo de productos",
+        "from": "sap",
+        "to": "shopify",
+        "via": "iics",
+        "pattern": "etl",
+        "technology": "IICS Data Integration, mapping batch nocturno",
+        "frequency": "daily",
+        "payload": "Maestro de artículos, precios y categorías",
+        "owner": "pdiaz",
+        "criticality": "high",
+        "monitored": true,
+        "documented": false,
+        "issues": [
+          "Caso de uso de integración de aplicaciones resuelto con la herramienta de datos; debería vivir en Mule"
+        ]
+      },
+      {
+        "id": "shopify-carrier-shipments",
+        "name": "Envíos",
+        "from": "shopify",
+        "to": "carrier",
+        "pattern": "api",
+        "technology": "App de Shopify del transportista",
+        "frequency": "realtime",
+        "payload": "Etiquetas y tracking",
+        "owner": "cmartin",
+        "criticality": "medium",
+        "monitored": false
+      },
+      {
+        "id": "workday-entra-users",
+        "name": "Altas y bajas",
+        "from": "workday",
+        "to": "entra",
+        "pattern": "api",
+        "technology": "SCIM",
+        "frequency": "daily",
+        "payload": "Empleados, altas, bajas, cambios de puesto",
+        "owner": "arodriguez",
+        "criticality": "high",
+        "monitored": true,
+        "documented": true
+      },
+      {
+        "id": "workday-sap-costcenters",
+        "name": "Centros de coste",
+        "from": "workday",
+        "to": "sap",
+        "via": "mule",
+        "pattern": "file",
+        "technology": "Workday EIB -> SFTP -> Mule -> BAPI",
+        "frequency": "weekly",
+        "payload": "Organización y centros de coste",
+        "owner": "arodriguez",
+        "criticality": "medium",
+        "monitored": true
+      },
+      {
+        "id": "sap-snowflake",
+        "name": "Replicación ERP",
+        "from": "sap",
+        "to": "snowflake",
+        "via": "iics",
+        "pattern": "etl",
+        "technology": "IICS Mass Ingestion (SAP connector)",
+        "frequency": "daily",
+        "payload": "Ventas, finanzas, maestros",
+        "owner": "pdiaz",
+        "criticality": "medium",
+        "monitored": true
+      },
+      {
+        "id": "sfdc-snowflake",
+        "name": "Replicación CRM",
+        "from": "sfdc",
+        "to": "snowflake",
+        "via": "iics",
+        "pattern": "etl",
+        "technology": "IICS Data Integration (conector Salesforce)",
+        "frequency": "daily",
+        "payload": "Oportunidades, cuentas, actividades",
+        "owner": "pdiaz",
+        "criticality": "low",
+        "monitored": true
+      },
+      {
+        "id": "shopify-snowflake",
+        "name": "Replicación eCommerce",
+        "from": "shopify",
+        "to": "snowflake",
+        "via": "iics",
+        "pattern": "etl",
+        "technology": "IICS Data Integration (REST v2 connector)",
+        "frequency": "hourly",
+        "payload": "Pedidos, sesiones, catálogo",
+        "owner": "pdiaz",
+        "criticality": "low",
+        "monitored": true
+      },
+      {
+        "id": "snowflake-powerbi",
+        "name": "Cuadros de mando",
+        "from": "snowflake",
+        "to": "powerbi",
+        "pattern": "database",
+        "technology": "DirectQuery",
+        "frequency": "realtime",
+        "payload": "Modelos analíticos",
+        "owner": "pdiaz",
+        "criticality": "low"
+      },
+      {
+        "id": "sfdc-hubspot-leads",
+        "name": "Leads y contactos",
+        "from": "hubspot",
+        "to": "sfdc",
+        "direction": "bidirectional",
+        "pattern": "native",
+        "technology": "Conector nativo HubSpot-Salesforce",
+        "frequency": "realtime",
+        "payload": "Leads, contactos, campañas",
+        "owner": "mlopez",
+        "criticality": "medium",
+        "monitored": false,
+        "issues": [
+          "Reglas de deduplicación distintas en cada lado"
+        ]
+      },
+      {
+        "id": "shopify-hubspot-customers",
+        "name": "Clientes web",
+        "from": "shopify",
+        "to": "hubspot",
+        "pattern": "native",
+        "technology": "App HubSpot para Shopify",
+        "frequency": "realtime",
+        "payload": "Clientes y carritos abandonados",
+        "owner": "cmartin",
+        "criticality": "low"
+      },
+      {
+        "id": "sap-snow-assets",
+        "name": "Activos a CMDB",
+        "from": "sap",
+        "to": "snow",
+        "pattern": "manual",
+        "technology": "Export Excel + import",
+        "frequency": "monthly",
+        "payload": "Activos fijos de IT",
+        "owner": "rsoto",
+        "criticality": "low",
+        "issues": [
+          "Proceso manual mensual, ~4h de trabajo"
+        ]
+      },
+      {
+        "id": "entra-sfdc-sso",
+        "name": "SSO",
+        "from": "entra",
+        "to": "sfdc",
+        "pattern": "api",
+        "technology": "SAML 2.0",
+        "frequency": "realtime",
+        "payload": "Autenticación",
+        "owner": "rsoto",
+        "criticality": "high"
+      },
+      {
+        "id": "entra-snow-sso",
+        "name": "SSO",
+        "from": "entra",
+        "to": "snow",
+        "pattern": "api",
+        "technology": "SAML 2.0",
+        "frequency": "realtime",
+        "payload": "Autenticación",
+        "owner": "rsoto",
+        "criticality": "medium"
+      }
+    ]
+  }
+}

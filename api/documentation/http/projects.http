@@ -1,0 +1,63 @@
+@baseUrl = http://localhost:3000/v1
+
+### Organización contenedora
+# @name createOrganization
+POST {{baseUrl}}/organizations
+Content-Type: application/json
+
+{
+    "name": "Nortia Retail",
+    "slug": "nortia"
+}
+
+###
+@organizationId = {{createOrganization.response.body.data.id}}
+
+### Crear proyecto dentro de la organización
+# @name createProject
+POST {{baseUrl}}/organizations/{{organizationId}}/projects
+Content-Type: application/json
+
+{
+    "name": "Dominio People",
+    "slug": "people",
+    "description": "Mapa de integraciones de RRHH"
+}
+
+###
+@projectId = {{createProject.response.body.data.id}}
+
+### Listar proyectos de la organización
+GET {{baseUrl}}/organizations/{{organizationId}}/projects
+
+### Detalle
+GET {{baseUrl}}/projects/{{projectId}}
+
+### Actualizar
+PATCH {{baseUrl}}/projects/{{projectId}}
+Content-Type: application/json
+
+{
+    "name": "Dominio People (as-is)"
+}
+
+### Slug repetido en la misma organización: 409 CONFLICT
+POST {{baseUrl}}/organizations/{{organizationId}}/projects
+Content-Type: application/json
+
+{
+    "name": "Otro",
+    "slug": "people"
+}
+
+### Organización inexistente: 404 NOT_FOUND
+POST {{baseUrl}}/organizations/00000000-0000-0000-0000-00000000dead/projects
+Content-Type: application/json
+
+{
+    "name": "X",
+    "slug": "x"
+}
+
+### Borrar (cascada a versions)
+DELETE {{baseUrl}}/projects/{{projectId}}

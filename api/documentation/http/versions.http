@@ -1,0 +1,142 @@
+@baseUrl = http://localhost:3000/v1
+
+### Organización contenedora
+# @name createOrganization
+POST {{baseUrl}}/organizations
+Content-Type: application/json
+
+{
+    "name": "Nortia Retail",
+    "slug": "nortia-versions"
+}
+
+###
+@organizationId = {{createOrganization.response.body.data.id}}
+
+### Proyecto contenedor
+# @name createProject
+POST {{baseUrl}}/organizations/{{organizationId}}/projects
+Content-Type: application/json
+
+{
+    "name": "Mapa de sistemas",
+    "slug": "mapa"
+}
+
+###
+@projectId = {{createProject.response.body.data.id}}
+
+### Crear versión vacía: meta.company y meta.title salen de organización y proyecto
+# @name createEmptyVersion
+POST {{baseUrl}}/projects/{{projectId}}/versions
+Content-Type: application/json
+
+{
+    "label": "0.1"
+}
+
+###
+@emptyVersionId = {{createEmptyVersion.response.body.data.id}}
+
+### Crear versión con el mapa completo del POC
+# @name createVersion
+POST {{baseUrl}}/projects/{{projectId}}/versions
+Content-Type: application/json
+
+< ./bodies/version-sample.json
+
+###
+@versionId = {{createVersion.response.body.data.id}}
+
+### Listar versiones del proyecto (sin content, la más reciente primero)
+GET {{baseUrl}}/projects/{{projectId}}/versions
+
+### Detalle con content
+GET {{baseUrl}}/versions/{{versionId}}
+
+### Actualizar solo metadatos
+PATCH {{baseUrl}}/versions/{{versionId}}
+Content-Type: application/json
+
+{
+    "label": "as-is Q4",
+    "notes": "Revisado con IT Core"
+}
+
+### Reemplazar el content entero (mapa mínimo válido)
+PATCH {{baseUrl}}/versions/{{emptyVersionId}}
+Content-Type: application/json
+
+{
+    "content": {
+        "meta": { "company": "Nortia Retail", "date": "2026-10-12" },
+        "owners": [
+            { "id": "jgarcia", "name": "Juan García", "team": "IT Core" }
+        ],
+        "systems": [
+            { "id": "sap", "name": "SAP S/4HANA", "domain": "ERP", "type": "onprem", "owner": "jgarcia" },
+            { "id": "sfdc", "name": "Salesforce", "domain": "CRM", "type": "saas" },
+            { "id": "mule", "name": "MuleSoft", "domain": "Integration", "type": "middleware", "owner": "jgarcia" }
+        ],
+        "integrations": [
+            { "id": "sap-sfdc-customers", "from": "sap", "to": "sfdc", "via": "mule", "pattern": "api", "payload": "clientes" }
+        ]
+    }
+}
+
+### Content con referencias rotas: 400 con details por campo
+PATCH {{baseUrl}}/versions/{{emptyVersionId}}
+Content-Type: application/json
+
+{
+    "content": {
+        "meta": { "company": "Nortia Retail", "date": "2026-10-12" },
+        "owners": [],
+        "systems": [
+            { "id": "sap", "name": "SAP", "domain": "ERP", "type": "onprem", "owner": "nobody" }
+        ],
+        "integrations": [
+            { "id": "i1", "from": "sap", "to": "ghost", "pattern": "api" }
+        ]
+    }
+}
+
+### Content con enum inválido y propiedad desconocida: 400
+PATCH {{baseUrl}}/versions/{{emptyVersionId}}
+Content-Type: application/json
+
+{
+    "content": {
+        "meta": { "company": "Nortia Retail", "date": "12/10/2026" },
+        "owners": [],
+        "systems": [
+            { "id": "sap", "name": "SAP", "domain": "ERP", "type": "mainframe", "color": "red" }
+        ],
+        "integrations": []
+    }
+}
+
+### Clonar en el mismo proyecto (label "<label> (copy)")
+# @name cloneVersion
+POST {{baseUrl}}/versions/{{versionId}}/clone
+
+###
+@cloneId = {{cloneVersion.response.body.data.id}}
+
+### Clonar con label y proyecto destino
+POST {{baseUrl}}/versions/{{versionId}}/clone
+Content-Type: application/json
+
+{
+    "label": "to-be",
+    "id_project": "{{projectId}}"
+}
+
+### Borrar el original: la copia conserva su fila con id_cloned_from = null
+DELETE {{baseUrl}}/versions/{{versionId}}
+
+### Comprobar la copia
+GET {{baseUrl}}/versions/{{cloneId}}
+
+### Id inexistente: 404 NOT_FOUND
+GET {{baseUrl}}/versions/00000000-0000-0000-0000-00000000dead

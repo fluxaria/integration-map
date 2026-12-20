@@ -1,0 +1,12 @@
+{
+  "name": "architecture",
+  "private": true,
+  "scripts": {
+    "install:all": "cd api && bun install && cd ../frontend && bun install",
+    "dev": "trap 'kill 0' INT TERM; (cd api && bun run dev) & (cd frontend && bun run dev) & wait",
+    "dev:api": "cd api && bun run dev",
+    "dev:frontend": "cd frontend && bun run dev",
+    "typecheck": "cd api && bun run typecheck && cd ../frontend && bun run typecheck",
+    "test": "cd api && bun test && cd ../frontend && bun run test"
+  }
+}
