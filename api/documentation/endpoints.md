@@ -52,9 +52,9 @@ Envelope de error `{ "status": false, "error": { "code", "message", "details?" }
 
 ## Validación de `content`
 
-El `content` de una versión es el mapa completo del POC (`meta`, `owners`, `systems`, `integrations`). Se valida en `src/modules/versions/domain/architecture-content.ts`, espejo en zod de `poc/schema.json`, más dos reglas que JSON Schema no puede expresar:
+El `content` de una versión es el mapa completo (`meta`, `owners`, `systems`, `integrations`). Se valida en `src/modules/versions/domain/architecture-content.ts`, que es la fuente de verdad: `bun run schema` genera a partir de él el JSON Schema publicado en `schema/architecture.schema.json`. A eso se suman dos reglas que JSON Schema no puede expresar:
 
 - Ids únicos dentro de cada bloque.
 - `systems[].owner`, `integrations[].owner` apuntan a un owner existente; `integrations[].from`, `to`, `via` apuntan a un sistema existente.
 
-Los `details` de un `VALIDATION_ERROR` llevan el path completo (`content.integrations.3.to`) para que el frontend pueda marcar la fila exacta. Los defaults del schema (`external`, `status`, `direction`) no se aplican: se guarda lo que envía el cliente.
+Los `details` de un `VALIDATION_ERROR` llevan el path completo (`content.integrations.3.to`) para que el frontend pueda marcar la fila exacta. Los valores por defecto (`external`, `status`, `direction`) no se aplican: se guarda lo que envía el cliente.

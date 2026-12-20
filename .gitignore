@@ -3,3 +3,4 @@ node_modules/
 
 # Datos reales de cliente: no versionar
 poc/
+dist/

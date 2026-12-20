@@ -1,0 +1,34 @@
+{
+  "meta": {
+    "company": "Nortia Retail",
+    "title": "Order to cash integration map",
+    "assessedBy": "Architecture team",
+    "date": "2026-01-15",
+    "version": "0.1",
+    "notes": "Built from 'Interface inventory 2025.xlsx' (sheet Interfaces, 41 rows grouped into 7 integrations: one row per file field) and 'Order flow.pdf' (2025-11). SFTP passwords in the inventory were left out. Elements tagged 'inferred' are not stated literally in the sources."
+  },
+  "owners": [
+    { "id": "it-erp", "name": "ERP team", "team": "IT", "role": "Runs SAP S/4HANA and its interfaces" },
+    { "id": "it-integration", "name": "Integration team", "team": "IT", "role": "Runs MuleSoft" },
+    { "id": "ecommerce", "name": "Digital team", "team": "Digital" },
+    { "id": "logiplus", "name": "LogiPlus", "team": "External", "role": "3PL provider", "external": true }
+  ],
+  "systems": [
+    { "id": "s4", "name": "SAP S/4HANA", "vendor": "SAP", "domain": "ERP", "type": "onprem", "owner": "it-erp", "criticality": "high", "tags": ["sd", "fi"] },
+    { "id": "shop", "name": "Online shop", "vendor": "Shopify", "domain": "eCommerce", "type": "saas", "owner": "ecommerce", "criticality": "high" },
+    { "id": "crm", "name": "Salesforce Sales Cloud", "vendor": "Salesforce", "domain": "CRM", "type": "saas", "criticality": "medium", "issues": ["No owner named in the sources"] },
+    { "id": "wms", "name": "LogiPlus WMS", "vendor": "LogiPlus", "domain": "Logistics", "type": "external", "owner": "logiplus" },
+    { "id": "bank", "name": "Bank", "domain": "Finance", "type": "external" },
+    { "id": "mulesoft", "name": "MuleSoft Anypoint", "vendor": "Salesforce", "domain": "Integration", "type": "middleware", "owner": "it-integration", "criticality": "high" },
+    { "id": "legacy-pos", "name": "Store POS", "vendor": "In-house", "domain": "Retail", "type": "onprem", "status": "legacy", "notes": "To be replaced by Shopify POS in 2026." }
+  ],
+  "integrations": [
+    { "id": "shop-s4-orders", "name": "Online orders to ERP", "from": "shop", "to": "s4", "via": "mulesoft", "pattern": "event", "technology": "Shopify order webhook -> MuleSoft flow orders-to-s4 -> IDoc ORDERS05", "frequency": "realtime", "payload": "Orders, lines, customer, shipping address", "owner": "it-integration", "criticality": "high", "monitored": true, "documented": true },
+    { "id": "s4-shop-stock", "name": "Stock to online shop", "from": "s4", "to": "shop", "via": "mulesoft", "pattern": "api", "technology": "MuleSoft polls S/4 OData every 15 minutes and calls the Shopify Inventory API", "frequency": "realtime", "payload": "Available stock per SKU and warehouse", "owner": "it-integration", "criticality": "high", "documented": true },
+    { "id": "s4-wms-deliveries", "name": "Deliveries to the 3PL", "from": "s4", "to": "wms", "pattern": "file", "technology": "XML DELIVERY_YYYYMMDD.xml on LogiPlus SFTP, folder /IN, 22:00", "frequency": "daily", "payload": "Outbound deliveries and lines", "owner": "it-erp", "criticality": "high", "documented": true, "monitored": false, "issues": ["No alert if the file is not picked up"] },
+    { "id": "wms-s4-confirmations", "name": "Shipping confirmations from the 3PL", "from": "wms", "to": "s4", "pattern": "file", "technology": "CSV on LogiPlus SFTP, folder /OUT, picked up by an S/4 job at 06:00", "frequency": "daily", "payload": "Shipped quantities and tracking numbers", "owner": "it-erp", "documented": true },
+    { "id": "s4-crm-customers", "name": "Customers to CRM", "from": "s4", "to": "crm", "via": "mulesoft", "pattern": "api", "frequency": "daily", "payload": "Customer master: account, addresses, credit limit", "documented": false, "tags": ["inferred"], "notes": "The inventory lists it under MuleSoft without technology; api inferred from the other MuleSoft flows.", "issues": ["Only listed: no content, schedule or owner documented"] },
+    { "id": "s4-bank-payments", "name": "Payment files to the bank", "from": "s4", "to": "bank", "pattern": "file", "technology": "SEPA XML pain.001 through the bank's host-to-host channel", "frequency": "daily", "payload": "Supplier payments", "owner": "it-erp", "criticality": "high", "documented": true },
+    { "id": "pos-s4-sales", "name": "Store sales to ERP", "from": "legacy-pos", "to": "s4", "pattern": "manual", "technology": "Store managers export a CSV and finance uploads it to S/4", "frequency": "daily", "payload": "Daily sales per store", "criticality": "medium", "status": "legacy", "documented": false, "issues": ["Manual step every day", "Has to be rebuilt when Shopify POS replaces the store POS"] }
+  ]
+}

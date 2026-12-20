@@ -13,7 +13,9 @@
         "test:watch": "bun test --watch",
         "test:db": "NODE_ENV=test bun run scripts/reset-test-db.ts",
         "test:integration": "bun run test:db && bun test tests/integration",
-        "test:unit": "bun test tests/unit"
+        "test:unit": "bun test tests/unit",
+        "schema": "bun run scripts/generate-schema.ts",
+        "validate": "bun run scripts/validate.ts"
     },
     "dependencies": {
         "cors": "^2.8.5",

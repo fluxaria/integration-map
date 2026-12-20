@@ -22,6 +22,8 @@ Al arrancar crea `data/architecture.sqlite` si no existe y aplica `db/schema.sql
 | `bun test` | Todos los tests |
 | `bun run test:integration` | Recrea `data/architecture-test.sqlite` y corre `tests/integration` |
 | `bun run test:unit` | Solo lógica pura |
+| `bun run schema` | Regenera el JSON Schema del mapa desde zod (`schema/` y la skill). Obligatorio tras tocar `architecture-content.ts` |
+| `bun run validate <fichero.json>` | Valida un mapa con las mismas reglas que la API |
 
 Prueba rápida contra el servidor arrancado:
 

@@ -19,6 +19,7 @@ what, what talks to what, and through which middleware.**
     <li><a href="#getting-started"> ➤ Getting Started</a></li>
     <li><a href="#usage"> ➤ Usage</a></li>
     <li><a href="#data-model"> ➤ Data Model</a></li>
+    <li><a href="#from-documents-to-a-map"> ➤ From Documents to a Map</a></li>
     <li><a href="#api"> ➤ API</a></li>
     <li><a href="#project-structure"> ➤ Project Structure</a></li>
     <li><a href="#development"> ➤ Development</a></li>
@@ -165,8 +166,77 @@ A few rules the API enforces on top of the types:
 - **Unknown fields are rejected**, so a typo fails loudly instead of being silently dropped.
 
 The single source of truth is the zod schema in
-[`architecture-content.ts`](api/src/modules/versions/domain/architecture-content.ts). A complete
-example lives in [`version-sample.json`](api/documentation/http/bodies/version-sample.json).
+[`architecture-content.ts`](api/src/modules/versions/domain/architecture-content.ts). Every field,
+its allowed values and what it means are published as a JSON Schema in
+[`schema/architecture.schema.json`](schema/architecture.schema.json), generated from it. A complete
+example lives in [`example.json`](skills/architecture-map/assets/example.json).
+
+![-----------------------------------------------------](.github/assets/rainbow.png)
+
+<!-- FROM DOCUMENTS TO A MAP -->
+<h2 id="from-documents-to-a-map"> :robot: From Documents to a Map</h2>
+
+<p align="justify">
+  Integration landscapes arrive as interface spreadsheets, PDFs and architecture documents, not as
+  JSON. The <a href="skills/architecture-map/SKILL.md"><code>architecture-map</code></a> skill
+  teaches Claude to read them and write the map: what counts as a system, when something is
+  middleware, how to group a spreadsheet's rows into integrations, and what to record as a finding.
+  It validates its own output before handing it over.
+</p>
+
+```
+PDF, Excel, Word ──▶ Claude + architecture-map skill ──▶ map.json ──▶ JSON tab ──▶ Map
+```
+
+| File | What it is |
+|---|---|
+| [`SKILL.md`](skills/architecture-map/SKILL.md) | The workflow: read, inventory, write, validate, hand over |
+| [`references/modeling-guide.md`](skills/architecture-map/references/modeling-guide.md) | How to turn documents into systems and integrations |
+| [`assets/architecture.schema.json`](skills/architecture-map/assets/architecture.schema.json) | The JSON Schema, a generated copy |
+| [`assets/example.json`](skills/architecture-map/assets/example.json) | A finished map |
+| [`scripts/validate.py`](skills/architecture-map/scripts/validate.py) | The validator, Python standard library only |
+
+### Install it
+
+**claude.ai.** Package the skill and upload the zip as a custom skill:
+
+```bash
+bun run skill:zip      # writes dist/architecture-map.zip
+```
+
+**Claude Code.** Copy the folder into your skills, for one project or for every project:
+
+```bash
+cp -r skills/architecture-map <your-project>/.claude/skills/
+cp -r skills/architecture-map ~/.claude/skills/
+```
+
+### Use it
+
+Attach the documents and ask for the map:
+
+> Build the architecture map for Nortia Retail from these documents. Scope: order to cash.
+
+You get a JSON file and a summary of what was inferred, the issues found and the questions the
+documents leave open. Paste the file into a version's **JSON** tab and save.
+
+### Validate a map by hand
+
+The same rules the API applies on save, with either validator:
+
+```bash
+bun run validate map.json                                   # with Bun, from this repository
+python3 skills/architecture-map/scripts/validate.py map.json  # anywhere with Python 3
+```
+
+```
+✗ map.json: 2 error(s)
+  systems.0.type: invalid value "mainframe": expected one of saas, onprem, cloud, middleware, external
+  integrations.3.to: unknown system "crm"
+```
+
+The Python validator also warns about likely modelling mistakes, such as a `via` that is not
+middleware or a system with no integrations.
 
 ![-----------------------------------------------------](.github/assets/rainbow.png)
 
@@ -211,6 +281,8 @@ frontend/
   src/app/                   routes only
   src/features/<feature>/    organizations, projects, versions (editor and map)
   src/shared/                shell, theme, API client, every visible string
+schema/                      JSON Schema of the map, generated from the API
+skills/architecture-map/     Claude skill: from documents to a map
 package.json                 scripts that drive both applications
 ```
 
@@ -227,7 +299,13 @@ bun run dev:api        # api only
 bun run dev:frontend   # frontend only
 bun run typecheck      # both
 bun run test           # both
+bun run schema         # regenerate the JSON Schema after changing the map's zod schema
+bun run validate <f>   # validate a map file
+bun run skill:zip      # package the skill for claude.ai
 ```
+
+The JSON Schema in `schema/` and the copy inside the skill are generated: never edit them by hand.
+A unit test fails when they fall behind the zod schema.
 
 ![-----------------------------------------------------](.github/assets/rainbow.png)
 

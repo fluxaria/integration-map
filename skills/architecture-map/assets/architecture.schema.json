@@ -1,0 +1,320 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "company": {
+          "type": "string",
+          "description": "Organization being assessed"
+        },
+        "title": {
+          "description": "Title of the map",
+          "type": "string"
+        },
+        "assessedBy": {
+          "description": "Who put the map together",
+          "type": "string"
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+          "description": "Date of the snapshot the map describes, YYYY-MM-DD"
+        },
+        "version": {
+          "type": "string"
+        },
+        "notes": {
+          "description": "Sources used, scope, and anything left out on purpose",
+          "type": "string"
+        }
+      },
+      "required": [
+        "company",
+        "date"
+      ],
+      "additionalProperties": false,
+      "description": "What the map is about"
+    },
+    "owners": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "description": "Stable kebab-case identifier, unique within its block"
+          },
+          "name": {
+            "type": "string",
+            "description": "Person or team"
+          },
+          "team": {
+            "description": "Team or area. Groups and colours systems in the Owners view.",
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "external": {
+            "description": "true for a vendor or consultancy. Missing means false.",
+            "type": "boolean"
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "description": "People or teams responsible. Systems and integrations point to them by id."
+    },
+    "systems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "description": "Stable kebab-case identifier, unique within its block"
+          },
+          "name": {
+            "type": "string"
+          },
+          "vendor": {
+            "description": "Vendor or product: SAP, Salesforce, Workday...",
+            "type": "string"
+          },
+          "domain": {
+            "type": "string",
+            "description": "Business domain, free text: ERP, CRM, HR, eCommerce, Data, Integration, Identity, Finance... The order of first appearance fixes its colour on the map."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "saas",
+              "onprem",
+              "cloud",
+              "middleware",
+              "external"
+            ],
+            "description": "saas: third-party SaaS. onprem: in an own data centre. cloud: own IaaS/PaaS. middleware: integration platform (iPaaS, ESB, ETL). external: a third party system (partner, bank, logistics)."
+          },
+          "owner": {
+            "description": "id of an owner",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "criticality": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "legacy",
+              "planned",
+              "deprecated"
+            ],
+            "description": "active: in production. legacy: in production but to be retired. planned: not built yet. deprecated: switched off or being switched off. Missing means active."
+          },
+          "users": {
+            "description": "Approximate number of users",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "hosting": {
+            "description": "Where it runs: region, data centre, cloud account...",
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "url": {
+            "type": "string"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Findings of the assessment about this element"
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "domain",
+          "type"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Systems, applications and platforms. Middleware is one more system, with type middleware."
+    },
+    "integrations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "description": "Stable kebab-case identifier, unique within its block"
+          },
+          "name": {
+            "description": "Short readable name. When missing, the payload is shown.",
+            "type": "string"
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "description": "id of the system the data comes from"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "description": "id of the system the data goes to"
+          },
+          "via": {
+            "description": "id of the middleware system it goes through. Missing means point to point.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "direction": {
+            "description": "Missing means one-way",
+            "type": "string",
+            "enum": [
+              "one-way",
+              "bidirectional"
+            ]
+          },
+          "pattern": {
+            "type": "string",
+            "enum": [
+              "api",
+              "event",
+              "file",
+              "etl",
+              "database",
+              "native",
+              "manual"
+            ],
+            "description": "api: synchronous REST/SOAP/GraphQL. event: messaging, queues, webhooks. file: files (SFTP, shared folders). etl: data pipeline. database: direct database access or replication. native: vendor connector. manual: someone does it by hand."
+          },
+          "technology": {
+            "description": "Free technical detail: REST, IDoc, SFTP, Kafka, Fivetran, native connector...",
+            "type": "string"
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "realtime",
+              "hourly",
+              "daily",
+              "weekly",
+              "monthly",
+              "on-demand"
+            ]
+          },
+          "payload": {
+            "description": "What data travels: orders, customers, stock...",
+            "type": "string"
+          },
+          "volume": {
+            "description": "Approximate volume: 5k records/day, 200 MB/night...",
+            "type": "string"
+          },
+          "owner": {
+            "description": "id of the owner of the integration, which may differ from the owners of its systems",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "criticality": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "legacy",
+              "planned",
+              "deprecated"
+            ],
+            "description": "active: in production. legacy: in production but to be retired. planned: not built yet. deprecated: switched off or being switched off. Missing means active."
+          },
+          "monitored": {
+            "description": "Does it have monitoring and alerts?",
+            "type": "boolean"
+          },
+          "documented": {
+            "description": "Is there documentation for it?",
+            "type": "boolean"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Findings of the assessment about this element"
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "from",
+          "to",
+          "pattern"
+        ],
+        "additionalProperties": false
+      },
+      "description": "One entry per logical integration: what talks to what. If it goes through middleware, say so in via."
+    }
+  },
+  "required": [
+    "meta",
+    "owners",
+    "systems",
+    "integrations"
+  ],
+  "additionalProperties": false,
+  "title": "Architecture map",
+  "description": "Systems of an organization, the integrations between them (with or without middleware) and who owns what. JSON Schema cannot express two rules the API also enforces: ids are unique within each block, and every owner / from / to / via points at an existing owner or system."
+}

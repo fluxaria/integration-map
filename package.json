@@ -7,6 +7,9 @@
     "dev:api": "cd api && bun run dev",
     "dev:frontend": "cd frontend && bun run dev",
     "typecheck": "cd api && bun run typecheck && cd ../frontend && bun run typecheck",
-    "test": "cd api && bun test && cd ../frontend && bun run test"
+    "test": "cd api && bun test && cd ../frontend && bun run test",
+    "schema": "cd api && bun run schema",
+    "validate": "bun api/scripts/validate.ts",
+    "skill:zip": "mkdir -p dist && rm -f dist/architecture-map.zip && cd skills && zip -rq ../dist/architecture-map.zip architecture-map -x '*/__pycache__/*' '*.DS_Store'"
   }
 }
