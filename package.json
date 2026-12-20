@@ -13,6 +13,13 @@
     "assessment"
   ],
   "homepage": "https://fluxaria.com/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fluxaria/integration-map.git"
+  },
+  "bugs": {
+    "url": "https://github.com/fluxaria/integration-map/issues"
+  },
   "author": {
     "name": "Luis Peris",
     "url": "https://fluxaria.com/"

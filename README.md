@@ -94,7 +94,7 @@ It is two applications sharing one data model:
 Requires [Bun](https://bun.sh) 1.3 or later.
 
 ```bash
-git clone <this-repo> integration-map && cd integration-map
+git clone https://github.com/fluxaria/integration-map.git && cd integration-map
 
 bun run install:all                                # dependencies of api/ and frontend/
 cp api/.env.example api/.env
